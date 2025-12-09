@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Inventario - Uruguay</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary), #1a2530);
+            color: white;
+            padding: 25px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--secondary);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.inventory {
+            background-color: var(--secondary);
+        }
+
+        .stat-icon.cost {
+            background-color: var(--success);
+        }
+
+        .stat-icon.warning {
+            background-color: var(--warning);
+        }
+
+        .stat-icon.critical {
+            background-color: var(--danger);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            color: var(--primary);
+        }
+
+        .card-title i {
+            color: var(--secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #219653;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        thead {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .stock-low {
+            background-color: #fff9e6;
+            border-left: 4px solid var(--warning);
+        }
+
+        .stock-critical {
+            background-color: #ffe6e6;
+            border-left: 4px solid var(--danger);
+        }
+
+        .stock-ok {
+            border-left: 4px solid var(--success);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn {
+            color: var(--secondary);
+        }
+
+        .delete-btn {
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .currency {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .currency::before {
+            content: "$";
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-boxes"></i>
+                    <div>
+                        <h1>Control de Inventario - Uruguay</h1>
+                        <p class="subtitle">Gestión optimizada para productos de importación con costos logísticos</p>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn" id="addProductBtn">
+                        <i class="fas fa-plus"></i> Nuevo Producto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon inventory">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalProducts">0</h3>
+                    <p>Productos en inventario</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon cost">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalValue">0</h3>
+                    <p>Valor total del inventario</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="lowStock">0</h3>
+                    <p>Productos con stock bajo</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon critical">
+                    <i class="fas fa-skull-crossbones"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="criticalStock">0</h3>
+                    <p>Productos con stock crítico</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div>
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-plus-circle"></i> Nuevo Producto
+                    </h2>
+                    <form id="productForm">
+                        <div class="form-group">
+                            <label for="productName">Nombre del Producto</label>
+                            <input type="text" id="productName" placeholder="Ej: Koch Green Star" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="supplier">Proveedor</label>
+                            <input type="text" id="supplier" placeholder="Ej: Detailing Shop Uruguay" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="purchaseDate">Fecha de Compra</label>
+                            <input type="date" id="purchaseDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Precio en $UYU</label>
+                            <input type="number" id="price" min="0" step="0.01" placeholder="1850.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Cantidad (ml)</label>
+                            <input type="number" id="quantity" min="0" step="10" placeholder="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dilution">Dilución (ej: 1:10)</label>
+                            <input type="text" id="dilution" placeholder="1:10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="usagePerService">Uso por servicio (ml)</label>
+                            <input type="number" id="usagePerService" min="0" step="1" placeholder="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="minStock">Stock mínimo (ml)</label>
+                            <input type="number" id="minStock" min="0" step="10" placeholder="500" required>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success btn-block">
+                                <i class="fas fa-save"></i> Guardar Producto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-boxes"></i> Inventario Actual
+                    </h2>
+                    <div class="table-container">
+                        <table id="inventoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Proveedor</th>
+                                    <th>Stock</th>
+                                    <th>Costo/Uso</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryBody">
+                                <!-- Los productos se cargarán aquí dinámicamente -->
+                                <tr class="empty-state-row">
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="fas fa-box-open"></i>
+                                            <h3>No hay productos en el inventario</h3>
+                                            <p>Agrega tu primer producto usando el formulario</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line"></i> Productos para Reponer
+                    </h2>
+                    <div class="table-container">
+                        <table id="reorderTable">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Stock Actual</th>
+                                    <th>Stock Mínimo</th>
+                                    <th>Diferencia</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reorderBody">
+                                <!-- Los productos para reponer se cargarán aquí -->
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        <i class="fas fa-check-circle"></i>
+                                        <h3>Todo en orden</h3>
+                                        <p>No hay productos que necesiten reposición</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Sistema de Control de Inventario adaptado al mercado uruguayo - Considera costos de importación y logística</p>
+            <p>Los datos se almacenan localmente en tu navegador</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos iniciales de ejemplo
+        const initialProducts = [
+            {
+                id: 1,
+                name: "Koch Green Star",
+                supplier: "Detailing Shop Uruguay",
+                purchaseDate: "2024-03-15",
+                price: 1850,
+                quantity: 750,
+                dilution: "1:10",
+                usagePerService: 10,
+                minStock: 500,
+                costPerUse: 18.50
+            },
+            {
+                id: 2,
+                name: "Shampoo Premium",
+                supplier: "AutoCare Uruguay",
+                purchaseDate: "2024-04-10",
+                price: 1200,
+                quantity: 300,
+                dilution: "1:20",
+                usagePerService: 15,
+                minStock: 400,
+                costPerUse: 4.00
+            },
+            {
+                id: 3,
+                name: "Cera Líquida",
+                supplier: "Importadora del Este",
+                purchaseDate: "2024-04-01",
+                price: 2800,
+                quantity: 1200,
+                dilution: "Directo",
+                usagePerService: 20,
+                minStock: 300,
+                costPerUse: 46.67
+            }
+        ];
+
+        // Obtener productos del localStorage o usar datos iniciales
+        let products = JSON.parse(localStorage.getItem('inventoryProducts')) || initialProducts;
+        let editingId = null;
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Establecer fecha por defecto en el formulario
+            document.getElementById('purchaseDate').valueAsDate = new Date();
+            
+            // Cargar inventario
+            loadInventory();
+            
+            // Actualizar estadísticas
+            updateStats();
+            
+            // Configurar el formulario
+            setupForm();
+            
+            // Configurar botón para agregar producto
+            document.getElementById('addProductBtn').addEventListener('click', function() {
+                document.getElementById('productForm').reset();
+                document.getElementById('purchaseDate').valueAsDate = new Date();
+                editingId = null;
+                document.querySelector('#productForm button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Guardar Producto';
+            });
+        });
+
+        // Configurar el formulario
+        function setupForm() {
+            const form = document.getElementById('productForm');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Obtener valores del formulario
+                const productName = document.getElementById('productName').value;
+                const supplier = document.getElementById('supplier').value;
+                const purchaseDate = document.getElementById('purchaseDate').value;
+                const price = parseFloat(document.getElementById('price').value);
+                const quantity = parseInt(document.getElementById('quantity').value);
+                const dilution = document.getElementById('dilution').value;
+                const usagePerService = parseInt(document.getElementById('usagePerService').value);
+                const minStock = parseInt(document.getElementById('minStock').value);
+                
+                // Calcular costo por uso
+                let costPerUse = 0;
+                if (dilution.includes(":")) {
+                    const parts = dilution.split(":");
+                    const dilutionRatio = parseInt(parts[1]) / parseInt(parts[0]);
+                    const concentratedMl = usagePerService / (dilutionRatio + 1);
+                    costPerUse = (price / quantity) * concentratedMl;
+                } else {
+                    costPerUse = (price / quantity) * usagePerService;
+                }
+                
+                // Redondear a 2 decimales
+                costPerUse = Math.round(costPerUse * 100) / 100;
+                
+                if (editingId) {
+                    // Editar producto existente
+                    const index = products.findIndex(p => p.id === editingId);
+                    if (index !== -1) {
+                        products[index] = {
+                            ...products[index],
+                            name: productName,
+                            supplier: supplier,
+                            purchaseDate: purchaseDate,
+                            price: price,
+                            quantity: quantity,
+                            dilution: dilution,
+                            usagePerService: usagePerService,
+                            minStock: minStock,
+                            costPerUse: costPerUse
+                        };
+                    }
+                } else {
+                    // Agregar nuevo producto
+                    const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                    
+                    products.push({
+                        id: newId,
+                        name: productName,
+                        supplier: supplier,
+                        purchaseDate: purchaseDate,
+                        price: price,
+                        quantity: quantity,
+                        dilution: dilution,
+                        usagePerService: usagePerService,
+                        minStock: minStock,
+                        costPerUse: costPerUse
+                    });
+                }
+                
+                // Guardar en localStorage
+                localStorage.setItem('inventoryProducts', JSON.stringify(products));
+                
+                // Recargar inventario
+                loadInventory();
+                updateStats();
+                
+                // Resetear formulario
+                form.reset();
+                document.getElementById('purchaseDate').valueAsDate = new Date();
+                editingId = null;
+                document.querySelector('#productForm button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Guardar Producto';
+                
+                // Mostrar mensaje de éxito
+                alert(editingId ? 'Producto actualizado correctamente' : 'Producto agregado correctamente');
+            });
+        }
+
+        // Cargar inventario en la tabla
+        function loadInventory() {
+            const tbody = document.getElementById('inventoryBody');
+            const reorderBody = document.getElementById('reorderBody');
+            
+            // Limpiar tablas
+            tbody.innerHTML = '';
+            reorderBody.innerHTML = '';
+            
+            if (products.length === 0) {
+                tbody.innerHTML = `
+                    <tr class="empty-state-row">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-box-open"></i>
+                                <h3>No hay productos en el inventario</h3>
+                                <p>Agrega tu primer producto usando el formulario</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                
+                reorderBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>Todo en orden</h3>
+                            <p>No hay productos que necesiten reposición</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let reorderItems = [];
+            
+            // Llenar tabla de inventario
+            products.forEach(product => {
+                // Determinar clase de estado de stock
+                let stockClass = 'stock-ok';
+                let statusText = 'Normal';
+                let statusIcon = '<i class="fas fa-check-circle" style="color: #27ae60;"></i>';
+                
+                if (product.quantity <= product.minStock && product.quantity > product.minStock * 0.5) {
+                    stockClass = 'stock-low';
+                    statusText = 'Bajo';
+                    statusIcon = '<i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i>';
+                } else if (product.quantity <= product.minStock * 0.5) {
+                    stockClass = 'stock-critical';
+                    statusText = 'Crítico';
+                    statusIcon = '<i class="fas fa-skull-crossbones" style="color: #e74c3c;"></i>';
+                }
+                
+                // Agregar a la lista de reposición si es necesario
+                if (product.quantity <= product.minStock) {
+                    reorderItems.push(product);
+                }
+                
+                const row = document.createElement('tr');
+                row.className = stockClass;
+                row.innerHTML = `
+                    <td>
+                        <strong>${product.name}</strong><br>
+                        <small>Comprado: ${formatDate(product.purchaseDate)}</small>
+                    </td>
+                    <td>${product.supplier}</td>
+                    <td>
+                        <strong>${product.quantity} ml</strong><br>
+                        <small>Mín: ${product.minStock} ml</small>
+                    </td>
+                    <td>
+                        <span class="currency">${product.costPerUse.toFixed(2)}</span><br>
+                        <small>Dilución: ${product.dilution}</small>
+                    </td>
+                    <td>
+                        ${statusIcon} ${statusText}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn edit-btn" onclick="editProduct(${product.id})" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            <button class="action-btn" onclick="useProduct(${product.id}, 1)" title="Usar 1 vez">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <button class="action-btn" onclick="restockProduct(${product.id}, 100)" title="Reponer 100ml">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Llenar tabla de reposición
+            if (reorderItems.length === 0) {
+                reorderBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>Todo en orden</h3>
+                            <p>No hay productos que necesiten reposición</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                reorderItems.forEach(product => {
+                    const difference = product.minStock - product.quantity;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <strong>${product.name}</strong><br>
+                            <small>${product.supplier}</small>
+                        </td>
+                        <td>${product.quantity} ml</td>
+                        <td>${product.minStock} ml</td>
+                        <td><strong style="color: #e74c3c;">${difference} ml</strong></td>
+                        <td>
+                            <button class="btn" onclick="restockProduct(${product.id}, ${Math.max(500, difference)})">
+                                <i class="fas fa-shopping-cart"></i> Reponer
+                            </button>
+                        </td>
+                    `;
+                    reorderBody.appendChild(row);
+                });
+            }
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            // Calcular estadísticas
+            const totalProducts = products.length;
+            
+            let totalValue = 0;
+            let lowStockCount = 0;
+            let criticalStockCount = 0;
+            
+            products.forEach(product => {
+                // Valor del producto = precio * (cantidad / 1000) si el precio es por litro
+                // Asumimos que el precio es por unidad de compra (botella, envase)
+                totalValue += product.price;
+                
+                // Contar productos con stock bajo
+                if (product.quantity <= product.minStock && product.quantity > product.minStock * 0.5) {
+                    lowStockCount++;
+                }
+                
+                // Contar productos con stock crítico
+                if (product.quantity <= product.minStock * 0.5) {
+                    criticalStockCount++;
+                }
+            });
+            
+            // Actualizar UI
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalValue').textContent = formatCurrency(totalValue);
+            document.getElementById('lowStock').textContent = lowStockCount;
+            document.getElementById('criticalStock').textContent = criticalStockCount;
+        }
+
+        // Editar producto
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            // Llenar formulario con datos del producto
+            document.getElementById('productName').value = product.name;
+            document.getElementById('supplier').value = product.supplier;
+            document.getElementById('purchaseDate').value = product.purchaseDate;
+            document.getElementById('price').value = product.price;
+            document.getElementById('quantity').value = product.quantity;
+            document.getElementById('dilution').value = product.dilution;
+            document.getElementById('usagePerService').value = product.usagePerService;
+            document.getElementById('minStock').value = product.minStock;
+            
+            // Cambiar texto del botón
+            document.querySelector('#productForm button[type="submit"]').innerHTML = '<i class="fas fa-edit"></i> Actualizar Producto';
+            
+            // Establecer ID de edición
+            editingId = id;
+            
+            // Desplazar hacia el formulario
+            document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Eliminar producto
+        function deleteProduct(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('inventoryProducts', JSON.stringify(products));
+                loadInventory();
+                updateStats();
+            }
+        }
+
+        // Usar producto (reducir stock)
+        function useProduct(id, times) {
+            const productIndex = products.findIndex(p => p.id === id);
+            if (productIndex === -1) return;
+            
+            // Calcular cantidad a reducir
+            // Si hay dilución, calcular la cantidad concentrada usada
+            let amountUsed = 0;
+            
+            if (products[productIndex].dilution.includes(":")) {
+                const parts = products[productIndex].dilution.split(":");
+                const dilutionRatio = parseInt(parts[1]) / parseInt(parts[0]);
+                const concentratedMl = products[productIndex].usagePerService / (dilutionRatio + 1);
+                amountUsed = concentratedMl * times;
+            } else {
+                amountUsed = products[productIndex].usagePerService * times;
+            }
+            
+            // Reducir stock
+            products[productIndex].quantity = Math.max(0, products[productIndex].quantity - amountUsed);
+            
+            // Actualizar almacenamiento y UI
+            localStorage.setItem('inventoryProducts', JSON.stringify(products));
+            loadInventory();
+            updateStats();
+        }
+
+        // Reponer producto (aumentar stock)
+        function restockProduct(id, amount) {
+            const productIndex = products.findIndex(p => p.id === id);
+            if (productIndex === -1) return;
+            
+            // Aumentar stock
+            products[productIndex].quantity += amount;
+            
+            // Actualizar almacenamiento y UI
+            localStorage.setItem('inventoryProducts', JSON.stringify(products));
+            loadInventory();
+            updateStats();
+            
+            alert(`Se repusieron ${amount} ml de ${products[productIndex].name}. Stock actual: ${products[productIndex].quantity} ml`);
+        }
+
+        // Funciones auxiliares
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-UY');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-UY', {
+                style: 'currency',
+                currency: 'UYU',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Hacer funciones disponibles globalmente
+        window.editProduct = editProduct;
+        window.deleteProduct = deleteProduct;
+        window.useProduct = useProduct;
+        window.restockProduct = restockProduct;
+    </script>
+</body>
+</html>
